@@ -1,0 +1,15 @@
+group: rubric_rating_domain_counseling
+task:
+  - rubric_rating_counseling_ces_Latn
+  - rubric_rating_counseling_dan_Latn
+  - rubric_rating_counseling_deu_Latn
+  - rubric_rating_counseling_ell_Grek
+  - rubric_rating_counseling_eng_Latn
+  - rubric_rating_counseling_fin_Latn
+  - rubric_rating_counseling_gle_Latn
+  - rubric_rating_counseling_hun_Latn
+  - rubric_rating_counseling_por_Latn
+  - rubric_rating_counseling_ron_Latn
+  - rubric_rating_counseling_srp_Latn
+  - rubric_rating_counseling_swe_Latn
+  - rubric_rating_counseling_ukr_Cyrl

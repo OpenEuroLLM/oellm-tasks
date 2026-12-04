@@ -1,0 +1,15 @@
+group: rubric_rating_domain_demagog
+task:
+  - rubric_rating_demagog_ces_Latn
+  - rubric_rating_demagog_dan_Latn
+  - rubric_rating_demagog_deu_Latn
+  - rubric_rating_demagog_ell_Grek
+  - rubric_rating_demagog_eng_Latn
+  - rubric_rating_demagog_fin_Latn
+  - rubric_rating_demagog_gle_Latn
+  - rubric_rating_demagog_hun_Latn
+  - rubric_rating_demagog_por_Latn
+  - rubric_rating_demagog_ron_Latn
+  - rubric_rating_demagog_srp_Latn
+  - rubric_rating_demagog_swe_Latn
+  - rubric_rating_demagog_ukr_Cyrl

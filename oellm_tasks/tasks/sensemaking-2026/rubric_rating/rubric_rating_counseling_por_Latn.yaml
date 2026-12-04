@@ -1,0 +1,5 @@
+include: _rubric_rating.yaml
+
+task: rubric_rating_counseling_por_Latn
+
+process_docs: !function utils.process_rubric_rating_counseling_pt

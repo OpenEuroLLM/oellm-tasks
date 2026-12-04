@@ -1,0 +1,15 @@
+group: rubric_rating_domain_popular_science
+task:
+  - rubric_rating_popular_science_ces_Latn
+  - rubric_rating_popular_science_dan_Latn
+  - rubric_rating_popular_science_deu_Latn
+  - rubric_rating_popular_science_ell_Grek
+  - rubric_rating_popular_science_eng_Latn
+  - rubric_rating_popular_science_fin_Latn
+  - rubric_rating_popular_science_gle_Latn
+  - rubric_rating_popular_science_hun_Latn
+  - rubric_rating_popular_science_por_Latn
+  - rubric_rating_popular_science_ron_Latn
+  - rubric_rating_popular_science_srp_Latn
+  - rubric_rating_popular_science_swe_Latn
+  - rubric_rating_popular_science_ukr_Cyrl

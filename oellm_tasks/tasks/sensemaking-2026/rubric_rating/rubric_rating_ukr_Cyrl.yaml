@@ -1,0 +1,5 @@
+group: rubric_rating_ukr_Cyrl
+task:
+  - rubric_rating_counseling_ukr_Cyrl
+  - rubric_rating_demagog_ukr_Cyrl
+  - rubric_rating_popular_science_ukr_Cyrl
