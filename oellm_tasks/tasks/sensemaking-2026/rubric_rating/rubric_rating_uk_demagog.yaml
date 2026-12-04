@@ -1,7 +1,0 @@
-include: _rubric_rating.yaml
-
-task: rubric_rating_uk_demagog
-
-task_alias: uk_demagog
-
-process_docs: !function utils.process_uk_demagog

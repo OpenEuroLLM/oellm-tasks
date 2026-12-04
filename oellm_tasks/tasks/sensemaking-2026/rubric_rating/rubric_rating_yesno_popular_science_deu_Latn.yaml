@@ -1,0 +1,5 @@
+include: _rubric_rating_yesno.yaml
+
+task: rubric_rating_yesno_popular_science_deu_Latn
+
+process_docs: !function utils.process_rubric_rating_yesno_popular_science_de

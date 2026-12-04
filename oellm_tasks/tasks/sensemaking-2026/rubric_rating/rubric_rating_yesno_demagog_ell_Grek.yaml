@@ -1,0 +1,5 @@
+include: _rubric_rating_yesno.yaml
+
+task: rubric_rating_yesno_demagog_ell_Grek
+
+process_docs: !function utils.process_rubric_rating_yesno_demagog_el

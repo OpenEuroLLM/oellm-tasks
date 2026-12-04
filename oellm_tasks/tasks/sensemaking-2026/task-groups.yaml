@@ -1,0 +1,9 @@
+sensemaking-2026-rubric-rating:
+    description: "The sensemaking-2026 rubric rating task grades an answer to a question based on a rubric and context text. The task is to predict the score (0, 1, or 2) for the answer based on the rubric and context. Three fixed few-shot examples are provided. The task is available in multiple languages and domains."
+    suite: lm-eval-harness
+    metric: acc
+    n_shots: [3]
+    dataset: ufal/sensemaking-2026
+    valid_langs: ['ces_Latn', 'dan_Latn', 'deu_Latn', 'ell_Grek', 'eng_Latn', 'fin_Latn', 'gle_Latn', 'hun_Latn', 'por_Latn', 'ron_Latn', 'srp_Latn', 'swe_Latn', 'ukr_Cyrl']
+    tasks:
+      - task: "rubric_rating_{lang}"

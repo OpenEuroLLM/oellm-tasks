@@ -1,0 +1,5 @@
+group: rubric_rating_yesno_ell_Grek
+task:
+  - rubric_rating_yesno_counseling_ell_Grek
+  - rubric_rating_yesno_demagog_ell_Grek
+  - rubric_rating_yesno_popular_science_ell_Grek
