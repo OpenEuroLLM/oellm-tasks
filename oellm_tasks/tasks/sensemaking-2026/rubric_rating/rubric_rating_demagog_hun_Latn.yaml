@@ -3,3 +3,7 @@ include: _rubric_rating.yaml
 task: rubric_rating_demagog_hun_Latn
 
 process_docs: !function utils.process_rubric_rating_demagog_hu
+fewshot_config:
+   sampler: first_n
+   samples: !function utils.list_fewshot_samples_demagog_hu
+   fewshot_delimiter: "\n\n---\n\n"

@@ -33,6 +33,10 @@ def generate_yaml_files(pairs, base_name, output_dir="."):
         "include: _{base_name}.yaml\n\n"
         "task: {base_name}_{domain}_{mappedlang}\n\n"
         "process_docs: !function utils.process_{base_name}_{domain}_{lang}\n"
+        "fewshot_config:\n"
+        "   sampler: first_n\n"
+        "   samples: !function utils.list_fewshot_samples_{domain}_{lang}\n"
+        "   fewshot_delimiter: \"\\n\\n---\\n\\n\""
     )
 
     for lang, domain in pairs:
@@ -195,10 +199,9 @@ if __name__ == "__main__":
 
     print("final_pairs", pairs)
     generate_yaml_files(pairs, base_name="rubric_rating", output_dir=args.output_dir)
+    generate_yaml_files(pairs, base_name="rubric_rating_yesno", output_dir=args.output_dir)
     generate_group_yaml_files(pairs, base_name="rubric_rating", output_dir=args.output_dir)
-    if False:
-        generate_yaml_files(pairs, base_name="rubric_rating_yesno", output_dir=args.output_dir)
-        generate_group_yaml_files(pairs, base_name="rubric_rating_yesno", output_dir=args.output_dir)
+    generate_group_yaml_files(pairs, base_name="rubric_rating_yesno", output_dir=args.output_dir)
 
     pairs_output_path = args.pairs_output or os.path.join(args.output_dir, "pairs.json")
     save_pairs_json(pairs, pairs_output_path)

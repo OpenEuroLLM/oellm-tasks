@@ -5,11 +5,7 @@ process_docs: !function utils.process_docs
 process_results: !function utils.process_results
 doc_to_text: !function utils.doc_to_text_numbers
 doc_to_target: label
-doc_to_choice: ["0", "1", "2"]
-fewshot_config:
-  sampler: first_n # Ensures it takes your hardcoded list in exact order
-  samples: !function utils.list_fewshot_samples
-  fewshot_delimiter: "\n\n---\n\n" # Visually separates the few-shot examples
+doc_to_choice: ["No", "Yes"]
 metric_list:
   - metric: acc
     aggregation: mean

@@ -3,3 +3,7 @@ include: _rubric_rating.yaml
 task: rubric_rating_popular_science_ces_Latn
 
 process_docs: !function utils.process_rubric_rating_popular_science_cs
+fewshot_config:
+   sampler: first_n
+   samples: !function utils.list_fewshot_samples_popular_science_cs
+   fewshot_delimiter: "\n\n---\n\n"

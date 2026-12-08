@@ -3,3 +3,7 @@ include: _rubric_rating.yaml
 task: rubric_rating_counseling_ell_Grek
 
 process_docs: !function utils.process_rubric_rating_counseling_el
+fewshot_config:
+   sampler: first_n
+   samples: !function utils.list_fewshot_samples_counseling_el
+   fewshot_delimiter: "\n\n---\n\n"
