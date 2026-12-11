@@ -2,7 +2,6 @@ dataset_path: ufal/sensemaking-2026
 test_split: test
 output_type: multiple_choice
 process_docs: !function utils.process_docs
-process_results: !function utils.process_results
 doc_to_text: !function utils.doc_to_text_numbers
 doc_to_target: label
 doc_to_choice: ["No", "Yes"]

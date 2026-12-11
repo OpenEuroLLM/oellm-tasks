@@ -2,172 +2,6 @@ from functools import partial
 import numpy as np
 import datasets
 
-##DATA LOADING
-def process_docs(dataset: datasets.Dataset) -> datasets.Dataset:
-    def _process_doc(doc):
-        # Extract nested fields and flatten them for easy templating
-        return {
-            "context": doc["input"]["context"],
-            "question": doc["input"]["question"],
-            "answer": doc["input"]["answer"],
-            "rubric_fc": doc["input"]["rubrics"].get("FC", ""),
-            "rubric_pc": doc["input"]["rubrics"].get("PC", ""),
-            "rubric_nc": doc["input"]["rubrics"].get("NC", ""),
-            # Ensure the label is an integer so it maps correctly to the index of our choices
-            "label": int(doc["label"])
-        }
-
-    return dataset.map(_process_doc).filter(lambda x: x["label"] != 1).map(lambda x: {"label": 0 if x["label"] == 0 else 1})
-
-def process_docs_normal(dataset: datasets.Dataset) -> datasets.Dataset:
-    def _process_doc(doc):
-        # Extract nested fields and flatten them for easy templating
-        return {
-            "context": doc["input"]["context"],
-            "question": doc["input"]["question"],
-            "answer": doc["input"]["answer"],
-            "rubric_fc": doc["input"]["rubrics"].get("FC", ""),
-            "rubric_pc": doc["input"]["rubrics"].get("PC", ""),
-            "rubric_nc": doc["input"]["rubrics"].get("NC", ""),
-            # Ensure the label is an integer so it maps correctly to the index of our choices
-            "label": int(doc["label"])
-        }
-
-    return dataset.map(_process_doc)
-
-def process_docs_yesno(dataset: datasets.Dataset) -> datasets.Dataset:
-    def _process_doc(doc, checked_label):
-        # Extract nested fields and flatten them for easy templating
-        return {
-            "context": doc["input"]["context"],
-            "question": doc["input"]["question"],
-            "answer": doc["input"]["answer"],
-            "rubric_fc": doc["input"]["rubrics"].get("FC", ""),
-            "rubric_pc": doc["input"]["rubrics"].get("PC", ""),
-            "rubric_nc": doc["input"]["rubrics"].get("NC", ""),
-            # Ensure the label is an integer so it maps correctly to the index of our choices
-            "checked_label": int(checked_label),
-            "label": int(1 if doc["label"] == checked_label else 0)
-        }
-
-    return datasets.concatenate_datasets([dataset.map(partial(_process_doc, checked_label=0)),
-                                          dataset.map(partial(_process_doc, checked_label=1)),
-                                          dataset.map(partial(_process_doc, checked_label=2))])
-
-
-def process_docs_lang_domain(dataset, lang, domain):
-    return process_docs(dataset.filter(lambda x: x["lang"] == lang and x["fileid"].split("/")[1] == domain))
-
-def process_docs_lang_domain_yesno(dataset, lang, domain):
-    return process_docs_yesno(dataset.filter(lambda x: x["lang"] == lang and x["fileid"].split("/")[1] == domain))
-
-pairs = [["cs", "counseling"], ["cs", "demagog"], ["cs", "popular_science"], ["da", "counseling"], ["da", "demagog"], ["da", "popular_science"], ["de", "counseling"], ["de", "demagog"], ["de", "popular_science"], ["el", "counseling"], ["el", "demagog"], ["el", "popular_science"], ["en", "counseling"], ["en", "demagog"], ["en", "popular_science"], ["fi", "counseling"], ["fi", "demagog"], ["fi", "popular_science"], ["ga", "counseling"], ["ga", "demagog"], ["ga", "popular_science"], ["hu", "counseling"], ["hu", "demagog"], ["hu", "popular_science"], ["pt", "counseling"], ["pt", "demagog"], ["pt", "popular_science"], ["ro", "counseling"], ["ro", "demagog"], ["ro", "popular_science"], ["sr", "counseling"], ["sr", "demagog"], ["sr", "popular_science"], ["sv", "counseling"], ["sv", "demagog"], ["sv", "popular_science"], ["uk", "counseling"], ["uk", "demagog"], ["uk", "popular_science"]]
-
-def load_to_tuple(doc):
-    splits = "Examples:\n"
-    context = doc["context"]
-    question = doc["question"]
-    answer = doc["answer"]
-    rubric_nc = doc["rubric_nc"].split(splits)[0]
-    rubric_pc = doc["rubric_pc"].split(splits)[0]
-    rubric_fc = doc["rubric_fc"].split(splits)[0]
-    return (context, question, answer, rubric_nc, rubric_pc, rubric_fc)
-
-
-##DATA MANAGEMENT
-def doc_to_text_hybrid(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using full words for the credit levels
-    prompt = (
-        "You are an expert grader evaluating a student's answer based on a specific rubric.\n\n"
-        f"Context:\n{context}\n\n"
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        "Rubric:\n"
-        f"0 (No Credit):\n{rubric_nc}\n\n"
-        f"1 (Partial Credit):\n{rubric_pc}\n\n"
-        f"2 (Full Credit):\n{rubric_fc}\n\n"
-        "Based on the rubric, assign the appropriate score (0, 1, or 2) to the student's answer.\nScore:"
-    )
-    return prompt
-
-def doc_to_text_long(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using full words for the credit levels
-    prompt = (
-        "You are an expert grader evaluating a student's answer based on a specific rubric.\n\n"
-        f"Context:\n{context}\n\n"
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        "Rubric:\n"
-        f"No Credit:\n{rubric_nc}\n\n"
-        f"Partial Credit:\n{rubric_pc}\n\n"
-        f"Full Credit:\n{rubric_fc}\n\n"
-        "Based on the rubric, assign the appropriate score (0, 1, or 2) to the student's answer.\nScore:"
-    )
-    return prompt
-
-def doc_to_text_numbers_context(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using numbers for the credit levels
-    prompt = (
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        f"Correctness criteria:\n{rubric_fc}\n\n"
-        f"Context:\n{context}\n\n"
-        "Based on the correctness criteria, is the answer correct?\nVerdict:"
-    )
-    return prompt
-
-
-def doc_to_text_numbers(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using numbers for the credit levels
-    prompt = (
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        "Correctness criteria:\n"
-        f"\n{rubric_fc}\n\n"
-        "Based on the criteria, is the answer correct.\nVerdict:"
-    )
-    return prompt
-
-def doc_to_text_numbers_normal(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using numbers for the credit levels
-    prompt = (
-        "You are an expert grader evaluating a student's answer based on a specific rubric.\n\n"
-        f"Context:\n{context}\n\n"
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        "Rubric:\n"
-        f"2:\n{rubric_fc}\n\n"
-        "Based on the rubric, assign the appropriate score (0, 1, or 2) to the student's answer.\nScore:"
-    )
-    return prompt
-
-def doc_to_text_yesno(doc) -> str:
-    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
-
-    # Construct the prompt using numbers for the credit levels
-    prompt = (
-        "You are an expert grader evaluating a student's answer based on a specific rubric.\n\n"
-        f"Context:\n{context}\n\n"
-        f"Question:\n{question}\n\n"
-        f"Student Answer:\n{answer}\n\n"
-        "Rubric:\n"
-        f"0:\n{rubric_nc}\n\n"
-        f"1:\n{rubric_pc}\n\n"
-        f"2:\n{rubric_fc}\n\n"
-        f"Based on the rubric, can the student's answer be rated as {doc['checked_label']}?\\Verdict (Yes/No):"
-    )
-    return prompt
-
 def list_fewshot_samples_base() -> list[dict]:
     return [
   {"lang": "cs", "context": "K omezení vysoké inflace centrální banky často zvyšují základní úrokové sazby. Vyšší sazby zdražují půjčování, což tlumí spotřebitelské výdaje a zpomaluje růst cen.", "question": "Jak centrální banky obvykle reagují na vysokou inflaci a proč to pomáhá?", "answer": "Centrální banky snižují úrokové sazby, aby si spotřebitelé mohli půjčit více peněz a volně utrácet na podporu ekonomiky.", "rubric_nc": "Uvádí nesprávné opatření (např. snižování sazeb) a podává nesprávné nebo chybějící vysvětlení jeho účinku.", "rubric_pc": "Identifikuje zvyšování úrokových sazeb bez vysvětlení, proč to tlumí výdaje/ceny, NEBO popisuje zpomalení výdajů bez zmínky o zvyšování sazeb.", "rubric_fc": "Správně uvádí, že centrální banky zvyšují úrokové sazby, A vysvětluje, že to zdražuje půjčování, snižuje výdaje a zpomaluje růst cen.", "label": 0},
@@ -314,56 +148,82 @@ def list_fewshot_samples_base() -> list[dict]:
   {"lang": "uk", "context": "Знебарвлення коралів відбувається, коли підвищення температури океану змушує корали виганяти симбіотичні водорості, що живуть у їхніх тканинах. Без цих водоростей корали стають білими та втрачають своє основне джерело живлення.", "question": "Що спричиняє знебарвлення коралів і які два наслідки це має для корала після вигнання водоростей?", "answer": "Вища температура океану змушує корали виганяти свої водорості, через що вони стають білими.", "rubric_nc": "Не визначає підвищення температури океану і не згадує жодного з наслідків.", "rubric_pc": "Визначає підвищення температури і лише один наслідок (стають білими АБО втрачають живлення), АБО називає обидва наслідки без першопричини.", "rubric_fc": "Визначає підвищення температури океану як причину І згадує обидва наслідки: стають білими та втрачають основне джерело їжі/живлення.", "label": 1}
 ]
 
+
+
+##DATA LOADING
+def process_docs_base(dataset: datasets.Dataset, kept_label: int) -> datasets.Dataset:
+    def _process_doc(doc):
+        # Extract nested fields and flatten them for easy templating
+        return {
+            "context": doc["input"]["context"],
+            "question": doc["input"]["question"],
+            "answer": doc["input"]["answer"],
+            "rubric_fc": doc["input"]["rubrics"].get("FC", ""),
+            "rubric_pc": doc["input"]["rubrics"].get("PC", ""),
+            "rubric_nc": doc["input"]["rubrics"].get("NC", ""),
+            # Ensure the label is an integer so it maps correctly to the index of our choices
+            "label": int(doc["label"])
+        }
+
+    return dataset.map(_process_doc).filter(lambda sample: (sample["label"] == kept_label or sample["label"] == 2)).map(lambda sample: {"label": 0 if sample["label"] == kept_label else 1})
+
+def process_docs_NC(dataset: datasets.Dataset) -> datasets.Dataset:
+    return process_docs_base(dataset, 0)
+
+def process_docs_PC(dataset: datasets.Dataset) -> datasets.Dataset:
+    return process_docs_base(dataset, 1)
+
+def process_docs(dataset: datasets.Dataset) -> datasets.Dataset:
+    return process_docs_NC(dataset)
+
+def process_docs_lang_domain(dataset, lang, domain):
+    return process_docs(dataset.filter(lambda x: x["lang"] == lang and x["fileid"].split("/")[1] == domain))
+
+pairs = [["cs", "counseling"], ["cs", "demagog"], ["cs", "popular_science"], ["da", "counseling"], ["da", "demagog"], ["da", "popular_science"], ["de", "counseling"], ["de", "demagog"], ["de", "popular_science"], ["el", "counseling"], ["el", "demagog"], ["el", "popular_science"], ["en", "counseling"], ["en", "demagog"], ["en", "popular_science"], ["fi", "counseling"], ["fi", "demagog"], ["fi", "popular_science"], ["ga", "counseling"], ["ga", "demagog"], ["ga", "popular_science"], ["hu", "counseling"], ["hu", "demagog"], ["hu", "popular_science"], ["pt", "counseling"], ["pt", "demagog"], ["pt", "popular_science"], ["ro", "counseling"], ["ro", "demagog"], ["ro", "popular_science"], ["sr", "counseling"], ["sr", "demagog"], ["sr", "popular_science"], ["sv", "counseling"], ["sv", "demagog"], ["sv", "popular_science"], ["uk", "counseling"], ["uk", "demagog"], ["uk", "popular_science"]]
+
+def load_to_tuple(doc):
+    splits = "Examples:"
+    context = doc["context"]
+    question = doc["question"]
+    answer = doc["answer"]
+    rubric_nc = doc["rubric_nc"].split(splits)[0]
+    rubric_pc = doc["rubric_pc"].split(splits)[0]
+    rubric_fc = doc["rubric_fc"].split(splits)[0]
+    return (context, question, answer, rubric_nc, rubric_pc, rubric_fc)
+
+def doc_to_text(doc) -> str:
+    context, question, answer, rubric_nc, rubric_pc, rubric_fc = load_to_tuple(doc)
+
+    # Construct the prompt in a is FC or not way.
+    prompt = (
+        f"Question:\n{question}\n\n"
+        f"Student Answer:\n{answer}\n\n"
+        f"Correctness criteria:\n{rubric_fc}\n\n"
+        "Based on the correctness criteria, is the answer correct?\nVerdict:"
+    )
+    return prompt
+
+def list_fewshot_samples_filter_base(lang, kept_label) -> list[dict]:
+    data = list_fewshot_samples_base()
+    yesno_samples = []
+    for sample in data:
+        if (sample["label"] == kept_label or sample["label"] == 2) and sample["lang"] == lang:
+            yesno_sample = sample.copy()
+            yesno_sample["label"] = 0 if sample["label"] == kept_label else 1
+            yesno_samples.append(yesno_sample)
+    return yesno_samples
+
+def list_fewshot_samples_NC(lang) -> list[dict]:
+    return list_fewshot_samples_filter_base(lang, 0)
+
+def list_fewshot_samples_PC(lang) -> list[dict]:
+    return list_fewshot_samples_filter_base(lang, 1)
+
+
 def list_fewshot_samples(lang) -> list[dict]:
-    data = list_fewshot_samples_base()
-    yesno_samples = []
-    for sample in data:
-        if sample["label"] != 1 and sample["lang"] == lang:
-            yesno_sample = sample.copy()
-            yesno_sample["label"] = 0 if sample["label"] == 0 else 1
-            yesno_samples.append(yesno_sample)
-    return yesno_samples
-
-def list_fewshot_samples_yesno() -> list[dict]:
-    data = list_fewshot_samples_base()
-    yesno_samples = []
-    for sample in data:
-        for checked_label in [0, 1, 2]:
-            yesno_sample = sample.copy()
-            yesno_sample["checked_label"] = checked_label
-            yesno_sample["label"] = 1 if sample["label"] == checked_label else 0
-            yesno_samples.append(yesno_sample)
-    return yesno_samples
-
-
-def process_results(doc, results):
-    # Extract log-likelihoods for choices [0, 1, 2] and get predicted class
-    lls = [res[0] for res in results]
-    pred = int(np.argmax(lls))
-    pred_second = int(np.argsort(lls)[-2])  # Get the second highest log-likelihood index
-    gold = int(doc["label"])
-
-    # Standard 3-class accuracy
-    r3_1 = float(pred == gold)
-
-    # Recall@2: True if either the top or second choice is correct
-    r3_2 = float(pred == gold or pred_second == gold)
-
-    # Collapsed 0+1 vs 2: True if both are 2, or both are in {0, 1}
-    acc_01_vs_2 = float((pred == 2) == (gold == 2))
-
-    # Collapsed 0 vs 1+2: True if both are 0, or both are in {1, 2}
-    acc_0_vs_12 = float((pred == 0) == (gold == 0))
-
-    return {
-        "r@1": r3_1,
-        "r@2": r3_2,
-        "acc_01_vs_2": acc_01_vs_2,
-        "acc_0_vs_12": acc_0_vs_12,
-    }
+    return list_fewshot_samples_NC(lang)
 
 for lang, domain in pairs:
     exec(f"""process_rubric_rating_{domain}_{lang} = partial(process_docs_lang_domain, lang=lang, domain=domain)""")
-    exec(f"""process_rubric_rating_yesno_{domain}_{lang} = partial(process_docs_lang_domain_yesno, lang=lang, domain=domain)""")
     #per language examples
     exec(f"""list_fewshot_samples_{domain}_{lang} = partial(list_fewshot_samples, lang=lang)""")
